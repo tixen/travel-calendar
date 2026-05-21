@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Matteo's Travel Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --blue-solid: #2563EB;
+    --blue-light: #DBEAFE;
+    --blue-text: #1E40AF;
+    --green-solid: #059669;
+    --green-light: #D1FAE5;
+    --green-text: #065F46;
+    --amber-solid: #D97706;
+    --amber-light: #FEF3C7;
+    --amber-text: #92400E;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --font-body: 'DM Sans', sans-serif;
+    --font-display: 'DM Serif Display', serif;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--gray-50);
+    color: var(--gray-900);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    background: white;
+    border-bottom: 1px solid var(--gray-200);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-brand { display: flex; flex-direction: column; gap: 2px; }
+  .header-title { font-family: var(--font-display); font-size: 24px; color: var(--gray-900); }
+  .header-sub { font-size: 13px; color: var(--gray-400); font-weight: 400; letter-spacing: 0.02em; }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--gray-500); }
+  .legend-pill {
+    height: 8px; width: 28px; border-radius: 4px;
+  }
+  .lp-work-conf { background: var(--blue-solid); }
+  .lp-work-tbc  { background: repeating-linear-gradient(90deg, var(--blue-solid) 0, var(--blue-solid) 4px, transparent 4px, transparent 8px); border: 1.5px dashed var(--blue-solid); }
+  .lp-hol-conf  { background: var(--green-solid); }
+  .lp-hol-tbc   { background: repeating-linear-gradient(90deg, var(--green-solid) 0, var(--green-solid) 4px, transparent 4px, transparent 8px); border: 1.5px dashed var(--green-solid); }
+  .lp-kid       { background: var(--amber-solid); }
+
+  /* ── Stats ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    padding: 24px 32px 0;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .stat-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .stat-num { font-size: 28px; font-weight: 600; }
+  .stat-lbl { font-size: 11px; color: var(--gray-400); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat-blue  { color: var(--blue-solid); }
+  .stat-blue2 { color: var(--blue-solid); opacity: 0.55; }
+  .stat-green { color: var(--green-solid); }
+  .stat-amber { color: var(--amber-solid); }
+
+  /* ── Calendar Container ── */
+  .cal-container {
+    max-width: 1100px;
+    margin: 24px auto 0;
+    padding: 0 32px;
+  }
+  .cal-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .cal-month-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    color: var(--gray-900);
+  }
+  .nav-btns { display: flex; gap: 8px; }
+  .nav-btn {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    width: 36px; height: 36px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gray-700);
+    transition: background 0.15s, border-color 0.15s;
+    box-shadow: var(--shadow);
+  }
+  .nav-btn:hover { background: var(--gray-100); border-color: var(--gray-300); }
+
+  /* ── Grid ── */
+  .day-headers {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .day-header-cell {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 0 8px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .day-cell {
+    min-height: 90px;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .day-cell::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 10px 0 0 10px;
+  }
+  .day-cell.bar-work-confirmed::before { background: var(--blue-solid); }
+  .day-cell.bar-work-tbc::before { background: repeating-linear-gradient(180deg, var(--blue-solid) 0, var(--blue-solid) 5px, transparent 5px, transparent 10px); }
+  .day-cell.bar-holiday-confirmed::before { background: var(--green-solid); }
+  .day-cell.bar-holiday-tbc::before { background: repeating-linear-gradient(180deg, var(--green-solid) 0, var(--green-solid) 5px, transparent 5px, transparent 10px); }
+  .day-cell.bar-holiday-kid::before { background: var(--amber-solid); }
+  .day-cell.bar-multi::before { background: linear-gradient(180deg, var(--blue-solid) 0%, var(--blue-solid) 50%, var(--green-solid) 50%, var(--green-solid) 100%); }
+
+  .day-cell:hover { border-color: var(--gray-400); box-shadow: var(--shadow-lg); }
+  .day-cell.empty { background: transparent; border-color: transparent; box-shadow: none; cursor: default; }
+  .day-cell.empty:hover { border-color: transparent; box-shadow: none; }
+
+  .day-cell.today { border-color: var(--blue-solid); }
+  .day-num {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-700);
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .day-cell.today .day-num {
+    background: var(--blue-solid);
+    color: white;
+  }
+  .chips { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; flex: 1; }
+  .chip {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .chip-work-confirmed    { background: var(--blue-light); color: var(--blue-text); }
+  .chip-work-tbc          { background: transparent; color: var(--blue-text); border: 1px dashed var(--blue-solid); }
+  .chip-holiday-confirmed { background: var(--green-light); color: var(--green-text); }
+  .chip-holiday-tbc       { background: transparent; color: var(--green-text); border: 1px dashed var(--green-solid); }
+  .chip-holiday-kid       { background: var(--amber-light); color: var(--amber-text); }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    padding: 28px;
+    width: 400px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .modal-date { font-family: var(--font-display); font-size: 22px; }
+  .modal-close {
+    background: var(--gray-100); border: none; border-radius: 8px;
+    width: 32px; height: 32px; cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gray-500);
+  }
+  .modal-close:hover { background: var(--gray-200); }
+
+  .existing-events { margin-bottom: 20px; }
+  .evt-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .evt-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .evt-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .evt-text { flex: 1; min-width: 0; }
+  .evt-label { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .evt-sub { font-size: 11px; color: var(--gray-400); }
+  .del-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--gray-300); font-size: 16px; padding: 4px;
+    border-radius: 6px; flex-shrink: 0;
+  }
+  .del-btn:hover { color: #DC2626; background: #FEE2E2; }
+
+  .section-title {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--gray-400);
+    margin-bottom: 10px;
+  }
+  .divider { border: none; border-top: 1px solid var(--gray-200); margin: 20px 0; }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .type-btn {
+    padding: 9px 8px;
+    border-radius: 8px;
+    border: 1.5px solid var(--gray-200);
+    background: white;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-500);
+    font-family: var(--font-body);
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .type-btn:hover { border-color: var(--gray-400); color: var(--gray-700); }
+  .type-btn.sel-work-confirmed    { background: var(--blue-light); border-color: var(--blue-solid); color: var(--blue-text); }
+  .type-btn.sel-work-tbc          { border: 1.5px dashed var(--blue-solid); color: var(--blue-text); }
+  .type-btn.sel-holiday-confirmed { background: var(--green-light); border-color: var(--green-solid); color: var(--green-text); }
+  .type-btn.sel-holiday-tbc       { border: 1.5px dashed var(--green-solid); color: var(--green-text); }
+  .type-btn.sel-holiday-kid       { background: var(--amber-light); border-color: var(--amber-solid); color: var(--amber-text); }
+  .type-btn.full-width            { grid-column: span 2; }
+
+  .form-row { margin-bottom: 12px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--gray-500); display: block; margin-bottom: 5px; }
+  .form-input {
+    width: 100%; padding: 9px 12px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: var(--font-body);
+    color: var(--gray-900);
+    background: white;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .form-input:focus { border-color: var(--blue-solid); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+  .date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .modal-footer { display: flex; gap: 8px; margin-top: 16px; }
+  .btn-cancel {
+    padding: 10px 16px; border: 1px solid var(--gray-200); border-radius: 8px;
+    background: white; cursor: pointer; font-family: var(--font-body);
+    font-size: 14px; color: var(--gray-500);
+  }
+  .btn-cancel:hover { background: var(--gray-100); }
+  .btn-add {
+    flex: 1; padding: 10px; border: none; border-radius: 8px;
+    background: var(--blue-solid); color: white; cursor: pointer;
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    transition: opacity 0.15s;
+  }
+  .btn-add:hover { opacity: 0.88; }
+
+  .no-events { font-size: 13px; color: var(--gray-400); margin-bottom: 4px; }
+
+  @media (max-width: 640px) {
+    .page-header { padding: 16px; }
+    .cal-container { padding: 0 12px; }
+    .stats-row { padding: 16px 12px 0; }
+    .day-cell { min-height: 60px; padding: 5px; }
+    .chip { display: none; }
+    .day-cell::after {
+      content: attr(data-count);
+      font-size: 10px;
+      color: var(--gray-400);
+      position: absolute;
+      bottom: 4px;
+      right: 5px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="header-brand">
+    <div class="header-title">Travel Calendar</div>
+    <div class="header-sub">Matteo · Work travel &amp; holidays</div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-pill lp-work-conf"></div>Work (confirmed)</div>
+    <div class="legend-item"><div class="legend-pill lp-work-tbc"></div>Work (TBC)</div>
+    <div class="legend-item"><div class="legend-pill lp-hol-conf"></div>Holiday</div>
+    <div class="legend-item"><div class="legend-pill lp-hol-tbc"></div>Holiday (TBC)</div>
+    <div class="legend-item"><div class="legend-pill lp-kid"></div>Kid off</div>
+  </div>
+</header>
+
+<div class="stats-row" id="statsRow"></div>
+
+<div class="cal-container">
+  <div class="cal-nav-row">
+    <div class="cal-month-title" id="calTitle"></div>
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="changeMonth(-1)" aria-label="Previous month">&#8592;</button>
+      <button class="nav-btn" onclick="changeMonth(1)"  aria-label="Next month">&#8594;</button>
+    </div>
+  </div>
+  <div class="day-headers">
+    <div class="day-header-cell">Mon</div>
+    <div class="day-header-cell">Tue</div>
+    <div class="day-header-cell">Wed</div>
+    <div class="day-header-cell">Thu</div>
+    <div class="day-header-cell">Fri</div>
+    <div class="day-header-cell">Sat</div>
+    <div class="day-header-cell">Sun</div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-date" id="modalDateLabel"></div>
+      <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    </div>
+
+    <div class="existing-events" id="existingEvents"></div>
+
+    <hr class="divider" />
+    <div class="section-title">Add new event</div>
+
+    <div class="type-grid" id="typeGrid">
+      <button class="type-btn sel-work-confirmed" data-type="work-confirmed"    onclick="setType('work-confirmed')">✈ Work (confirmed)</button>
+      <button class="type-btn"                    data-type="work-tbc"          onclick="setType('work-tbc')">✈ Work (TBC)</button>
+      <button class="type-btn"                    data-type="holiday-confirmed" onclick="setType('holiday-confirmed')">☀ Holiday (confirmed)</button>
+      <button class="type-btn"                    data-type="holiday-tbc"       onclick="setType('holiday-tbc')">☀ Holiday (TBC)</button>
+      <button class="type-btn full-width"          data-type="holiday-kid"       onclick="setType('holiday-kid')">🧒 Kid's holiday / day off</button>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label" for="evtLabel">Label (optional)</label>
+      <input class="form-input" id="evtLabel" type="text" placeholder="e.g. Paris — Falcon study" />
+    </div>
+    <div class="date-row">
+      <div class="form-row">
+        <label class="form-label" for="evtFrom">From</label>
+        <input class="form-input" id="evtFrom" type="date" />
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="evtTo">To</label>
+        <input class="form-input" id="evtTo" type="date" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-add"    onclick="saveEvent()">+ Add event</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TYPES = {
+  'work-confirmed':    { label: 'Work (confirmed)',    dot: '#2563EB', chip: 'chip-work-confirmed',    bar: 'bar-work-confirmed' },
+  'work-tbc':          { label: 'Work (TBC)',           dot: '#2563EB', chip: 'chip-work-tbc',          bar: 'bar-work-tbc' },
+  'holiday-confirmed': { label: 'Holiday (confirmed)', dot: '#059669', chip: 'chip-holiday-confirmed', bar: 'bar-holiday-confirmed' },
+  'holiday-tbc':       { label: 'Holiday (TBC)',        dot: '#059669', chip: 'chip-holiday-tbc',       bar: 'bar-holiday-tbc' },
+  'holiday-kid':       { label: "Kid's holiday",       dot: '#D97706', chip: 'chip-holiday-kid',       bar: 'bar-holiday-kid' },
+};
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+let curYear, curMonth, selectedDate, selectedType = 'work-confirmed';
+let events = {};
+
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function ds(y, m, d){ return y + '-' + pad(m+1) + '-' + pad(d); }
+
+function addRange(from, to, type, label) {
+  let d = new Date(from), end = new Date(to);
+  while (d <= end) {
+    const key = d.toISOString().slice(0, 10);
+    if (!events[key]) events[key] = [];
+    events[key].push({ type, label });
+    d.setDate(d.getDate() + 1);
+  }
+}
+
+function seed() {
+  // Work travel
+  addRange('2026-05-25','2026-05-26','work-confirmed','Geneva — Prof Mégève');
+  addRange('2026-06-04','2026-06-04','work-tbc','Paris — Falcon study');
+  addRange('2026-06-23','2026-06-24','work-tbc','Leuven — Neurotech Leaders');
+  addRange('2026-06-29','2026-06-29','work-tbc','Nijmegen — Summer school');
+  addRange('2026-07-30','2026-08-03','work-tbc','New York — Neuromod conf.');
+  // Holidays
+  addRange('2026-08-03','2026-08-04','holiday-confirmed','Anne-Laure off');
+  addRange('2026-08-05','2026-08-07','holiday-confirmed','Matteo off');
+  addRange('2026-08-10','2026-08-23','holiday-confirmed','Family holiday');
+  // Kid
+  addRange('2026-08-03','2026-08-24','holiday-kid',"Kid's holiday");
+}
+
+function loadStorage() {
+  try {
+    const s = localStorage.getItem('matteo_cal_v1');
+    if (s) { events = JSON.parse(s); return true; }
+  } catch(e) {}
+  return false;
+}
+
+function saveStorage() {
+  try { localStorage.setItem('matteo_cal_v1', JSON.stringify(events)); } catch(e) {}
+}
+
+function init() {
+  const today = new Date();
+  curYear  = today.getFullYear();
+  curMonth = today.getMonth();
+  if (!loadStorage()) { seed(); saveStorage(); }
+  render();
+}
+
+function changeMonth(d) {
+  curMonth += d;
+  if (curMonth > 11) { curMonth = 0; curYear++; }
+  if (curMonth < 0)  { curMonth = 11; curYear--; }
+  render();
+}
+
+function primaryBar(evts) {
+  if (!evts || !evts.length) return '';
+  const types = evts.map(e => e.type);
+  const hasWork = types.some(t => t.startsWith('work'));
+  const hasHol  = types.some(t => t.startsWith('holiday-confirmed') || t === 'holiday-tbc');
+  if (hasWork && hasHol) return 'bar-multi';
+  return TYPES[evts[0].type]?.bar || '';
+}
+
+function render() {
+  document.getElementById('calTitle').textContent = MONTHS[curMonth] + ' ' + curYear;
+
+  const today = new Date();
+  const todayStr = ds(today.getFullYear(), today.getMonth(), today.getDate());
+
+  const firstDow = new Date(curYear, curMonth, 1).getDay();
+  const offset   = firstDow === 0 ? 6 : firstDow - 1;
+  const daysInM  = new Date(curYear, curMonth + 1, 0).getDate();
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < offset; i++) {
+    const el = document.createElement('div');
+    el.className = 'day-cell empty';
+    grid.appendChild(el);
+  }
+
+  for (let d = 1; d <= daysInM; d++) {
+    const key   = ds(curYear, curMonth, d);
+    const evts  = events[key] || [];
+    const cell  = document.createElement('div');
+    let cls = 'day-cell ' + primaryBar(evts);
+    if (key === todayStr) cls += ' today';
+    cell.className = cls;
+    cell.setAttribute('data-count', evts.length > 0 ? evts.length : '');
+    cell.onclick = () => openModal(key);
+
+    const num = document.createElement('div');
+    num.className = 'day-num';
+    num.textContent = d;
+    cell.appendChild(num);
+
+    if (evts.length) {
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+      evts.slice(0, 3).forEach(e => {
+        const t = TYPES[e.type] || TYPES['work-confirmed'];
+        const chip = document.createElement('div');
+        chip.className = 'chip ' + t.chip;
+        chip.textContent = e.label || t.label;
+        chips.appendChild(chip);
+      });
+      if (evts.length > 3) {
+        const m = document.createElement('div');
+        m.className = 'chip';
+        m.style.cssText = 'color:#9CA3AF;border:1px solid #E5E7EB;';
+        m.textContent = '+' + (evts.length - 3) + ' more';
+        chips.appendChild(m);
+      }
+      cell.appendChild(chips);
+    }
+    grid.appendChild(cell);
+  }
+
+  renderStats();
+}
+
+function renderStats() {
+  let wC = 0, wT = 0, hC = 0, hK = 0;
+  Object.values(events).forEach(evts => evts.forEach(e => {
+    if (e.type === 'work-confirmed')    wC++;
+    else if (e.type === 'work-tbc')     wT++;
+    else if (e.type === 'holiday-confirmed' || e.type === 'holiday-tbc') hC++;
+    else if (e.type === 'holiday-kid')  hK++;
+  }));
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="stat-num stat-blue">${wC}</div><div class="stat-lbl">Work days confirmed</div></div>
+    <div class="stat-card"><div class="stat-num stat-blue2">${wT}</div><div class="stat-lbl">Work days TBC</div></div>
+    <div class="stat-card"><div class="stat-num stat-green">${hC}</div><div class="stat-lbl">Holiday days</div></div>
+    <div class="stat-card"><div class="stat-num stat-amber">${hK}</div><div class="stat-lbl">Kid's days off</div></div>`;
+}
+
+function openModal(key) {
+  selectedDate = key;
+  const [y, m, d] = key.split('-');
+  document.getElementById('modalDateLabel').textContent = parseInt(d) + ' ' + MONTHS_SHORT[parseInt(m)-1] + ' ' + y;
+  document.getElementById('evtFrom').value = key;
+  document.getElementById('evtTo').value   = key;
+  document.getElementById('evtLabel').value = '';
+  setType('work-confirmed');
+  renderExisting();
+  document.getElementById('overlay').classList.add('open');
+}
+
+function renderExisting() {
+  const cont = document.getElementById('existingEvents');
+  const evts = events[selectedDate] || [];
+  if (!evts.length) {
+    cont.innerHTML = '<p class="no-events">No events on this day.</p>';
+    return;
+  }
+  cont.innerHTML = evts.map((e, i) => {
+    const t = TYPES[e.type] || TYPES['work-confirmed'];
+    return `<div class="evt-row">
+      <div class="evt-info">
+        <div class="evt-dot" style="background:${t.dot}"></div>
+        <div class="evt-text">
+          <div class="evt-label">${e.label || t.label}</div>
+          <div class="evt-sub">${t.label}</div>
+        </div>
+      </div>
+      <button class="del-btn" onclick="deleteEvt(${i})" title="Remove">&#x2715;</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteEvt(i) {
+  events[selectedDate].splice(i, 1);
+  if (!events[selectedDate].length) delete events[selectedDate];
+  saveStorage(); render(); renderExisting();
+}
+
+function setType(t) {
+  selectedType = t;
+  document.querySelectorAll('.type-btn').forEach(btn => {
+    const k = btn.getAttribute('data-type');
+    btn.className = btn.className.replace(/\bsel-[\w-]+/g, '').trim();
+    if (k === t) btn.classList.add('sel-' + t);
+  });
+}
+
+function saveEvent() {
+  const label = document.getElementById('evtLabel').value.trim();
+  const from  = document.getElementById('evtFrom').value;
+  const to    = document.getElementById('evtTo').value;
+  if (!from || !to) return;
+  const d1 = new Date(from), d2 = new Date(to);
+  if (d2 < d1) { alert('End date must be on or after start date.'); return; }
+  let c = new Date(d1);
+  while (c <= d2) {
+    const key = c.toISOString().slice(0, 10);
+    if (!events[key]) events[key] = [];
+    events[key].push({ type: selectedType, label });
+    c.setDate(c.getDate() + 1);
+  }
+  saveStorage(); render(); closeModal();
+}
+
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+function overlayClick(e) { if (e.target === document.getElementById('overlay')) closeModal(); }
+
+init();
+</script>
+</body>
+</html>
